@@ -1,0 +1,7 @@
+# Pinned so the container runs exactly the library versions the model was trained with.
+fastapi==0.115.6
+uvicorn==0.34.0
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.1
+joblib==1.4.2

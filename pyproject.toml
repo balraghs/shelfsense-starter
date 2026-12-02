@@ -1,0 +1,15 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["e2e: slower end-to-end tests of the whole weekly loop"]
+
+[tool.ruff]
+line-length = 180
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Databricks notebooks use globals the platform injects (spark, dbutils, display)
+# and set sys.path before importing project code.
+"notebooks/*" = ["F821", "E401", "E402"]
