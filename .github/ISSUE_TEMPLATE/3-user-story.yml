@@ -1,0 +1,36 @@
+name: User story
+description: A user-visible slice of a feature that fits in one sprint
+title: "Story: "
+labels: ["user-story"]
+type: Task
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Parent feature
+      placeholder: "#3"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: As a <user>, I want <goal>, so that <benefit>.
+      placeholder: As a **data scientist**, I want lag, rolling and promo features in a feature table, so that training and scoring use identical features.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable checks. Use a task list.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: dropdown
+    id: estimate
+    attributes:
+      label: Estimate (story points)
+      options: ["1", "2", "3", "5", "8"]

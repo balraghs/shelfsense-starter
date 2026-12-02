@@ -1,0 +1,38 @@
+name: Feature
+description: A shippable capability inside an epic (one or two sprints)
+title: "Feature: "
+labels: ["feature"]
+type: Feature
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Parent epic
+      description: Issue number of the epic, e.g. #1. Also add this issue as a sub-issue of the epic.
+      placeholder: "#1"
+    validations:
+      required: true
+  - type: textarea
+    id: capability
+    attributes:
+      label: Capability
+      description: What the product can do when this feature ships.
+      placeholder: Build a reusable feature table keyed by SKU and date.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where the work happens
+      multiple: true
+      options:
+        - GitHub (code, tests, CI/CD)
+        - Databricks (data, notebooks, jobs, MLflow, Unity Catalog)
+        - Databricks App
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      placeholder: |
+        - Code merged through a pull request with green CI
+        - Job runs on Databricks and output is visible in Catalog

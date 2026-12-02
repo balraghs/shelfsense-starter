@@ -1,0 +1,32 @@
+name: Epic
+description: A business outcome that takes several features (weeks to months)
+title: "EPIC: "
+labels: ["epic"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What changes for the business or the user when this epic is done?
+      placeholder: Store managers get a 7-day SKU-level sales forecast every Monday, so they can cut stock-outs and over-stock.
+    validations:
+      required: true
+  - type: textarea
+    id: measures
+    attributes:
+      label: Success measures
+      description: How will we know it worked? Use numbers.
+      placeholder: |
+        - Forecast WAPE <= 20% on the hold-out weeks
+        - Weekly batch scoring finishes by 06:00 Monday
+        - Cost per weekly run tracked and under budget
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
+      placeholder: Store-level replenishment orders; real-time forecasts.
+  - type: markdown
+    attributes:
+      value: "After creating the epic, add its features as **sub-issues** (Create sub-issue > Add existing issue)."
