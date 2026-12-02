@@ -1,0 +1,69 @@
+# Continuous integration: runs on every pull request and every push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (fast, every pull request)
+        run: pytest tests/unit -v --junitxml=test-results.xml
+      - name: Integration tests (API, MLflow registry)
+        run: pytest tests/integration -v
+      - name: End-to-end test (main branch only)
+        if: github.ref == 'refs/heads/main'
+        run: pytest tests/e2e -v
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results.xml
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build versioned app artifact
+        run: |
+          VERSION=$(python -c "import sys; sys.path.insert(0,'src'); import shelfsense; print(shelfsense.__version__)")
+          zip -r "shelfsense-${VERSION}-${GITHUB_SHA::7}.zip" app.py app.yaml requirements.txt src .streamlit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shelfsense-app
+          path: shelfsense-*.zip
+
+  container:
+    # Packaging the serving API: train with pinned libraries, build the image, smoke-test it.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Train the model artifact with the same pinned libraries the image uses
+        run: |
+          pip install -r requirements-serve.txt
+          python scripts/train_local.py
+      - name: Build image
+        run: docker build -t shelfsense-api:${{ github.sha }} .
+      - name: Smoke test the running container
+        run: |
+          docker run -d -p 8000:8000 --name api shelfsense-api:${{ github.sha }}
+          for i in $(seq 1 20); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/forecast -H 'Content-Type: application/json' -d '{"sku":"SNK-001"}'

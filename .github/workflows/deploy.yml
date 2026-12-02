@@ -1,0 +1,47 @@
+# Continuous delivery: after CI passes on main, deploy to dev automatically,
+# then wait for a human approval (GitHub "production" environment) before prod.
+# Off by default so a new copy of the repo does not fail without credentials.
+# To switch it on (lab step 10): add the secrets DATABRICKS_HOST and DATABRICKS_TOKEN,
+# then add the repository variable ENABLE_DATABRICKS_DEPLOY = true
+# (Settings > Secrets and variables > Actions > Variables).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy-dev:
+    if: ${{ vars.ENABLE_DATABRICKS_DEPLOY == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate bundle
+        run: databricks bundle validate -t dev
+      - name: Deploy job and app to dev
+        run: databricks bundle deploy -t dev
+      - name: Start the dev app
+        run: databricks bundle run shelfsense_app -t dev
+
+  deploy-prod:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers to this environment in GitHub settings
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy job and app to prod
+        run: databricks bundle deploy -t prod
+      - name: Start the prod app
+        run: databricks bundle run shelfsense_app -t prod
