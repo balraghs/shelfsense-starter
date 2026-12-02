@@ -131,7 +131,8 @@ the model forecasts each of the next 7 days directly from known history. It is s
 1. Sign up at databricks.com/learn/free-edition.
 2. In the workspace: **Settings → Developer → Access tokens** → generate a token.
 3. In GitHub: **Settings → Secrets and variables → Actions** → add `DATABRICKS_HOST`
-   (your workspace URL) and `DATABRICKS_TOKEN`.
+   (your workspace URL) and `DATABRICKS_TOKEN`. Under **Variables**, add `ENABLE_DATABRICKS_DEPLOY` = `true`
+   (the Deploy workflow is off until you do; new in 1.2.1).
 4. In GitHub: **Settings → Environments** → create `dev` and `production`; add yourself as a
    required reviewer on `production`. This is the human approval step before prod.
 5. Push to `main`. CI runs tests; on success, Deploy publishes the bundle to dev, then waits for approval for prod.
